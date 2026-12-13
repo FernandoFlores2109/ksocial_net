@@ -181,7 +181,7 @@ export default function PostsPage() {
           className={`feed-tab${activeTab === 'api' ? ' active' : ''}`}
           onClick={() => setActiveTab('api')}
         >
-          Archivo API ({apiPosts.length})
+          Comunidad ({apiPosts.length})
         </button>
       </div>
 

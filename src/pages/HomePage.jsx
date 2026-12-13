@@ -6,17 +6,16 @@ export default function HomePage() {
       <header className="sticky-header">
         <div>
           <h1>Inicio</h1>
-          <p className="sticky-subtitle">Bienvenido a ksocial_net</p>
+          <p className="sticky-subtitle">Tu espacio para conversar y compartir</p>
         </div>
       </header>
 
       <section className="home-hero">
-        <span className="hero-badge">React + JSONPlaceholder</span>
-        <h2>Conecta, publica y explora la comunidad en un espacio estilo X.</h2>
+        <span className="hero-badge">Bienvenido a ksocial_net</span>
+        <h2>Comparte tus ideas, descubre historias y conecta con la comunidad.</h2>
         <p>
-          Explora los perfiles de usuarios conectados a la API pública, consulta sus
-          publicaciones por autor y crea, edita o elimina contenido desde un feed limpio
-          con modo claro y oscuro.
+          Entérate de las noticias del momento, conoce a las personas que forman parte de
+          esta red y publica lo que estás pensando en cuestión de segundos.
         </p>
 
         <div className="hero-actions">
@@ -32,10 +31,10 @@ export default function HomePage() {
       <section className="home-cards" aria-label="Accesos principales">
         <article className="feature-card">
           <div>
-            <h3>Directorio de Usuarios</h3>
+            <h3>Conoce a la comunidad</h3>
             <p>
-              Consulta la lista completa de usuarios desde <code>GET /users</code> con
-              nombre, correo, empresa y acceso directo a sus publicaciones.
+              Explora los perfiles de quienes participan en ksocial_net, mira dónde
+              trabajan y entra directo a leer sus publicaciones.
             </p>
           </div>
           <div>
@@ -47,10 +46,10 @@ export default function HomePage() {
 
         <article className="feature-card">
           <div>
-            <h3>Feed de Publicaciones</h3>
+            <h3>Lo último en el feed</h3>
             <p>
-              Revisa las publicaciones desde <code>GET /posts</code>, redacta nuevas
-              entradas, edita las existentes o elimínalas con validación instantánea.
+              Mantente al día con temas de actualidad, publica nuevas historias y
+              edita o actualiza tus mensajes cuando lo necesites.
             </p>
           </div>
           <div>
