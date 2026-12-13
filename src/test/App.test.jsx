@@ -172,8 +172,8 @@ describe('ksocial_net', () => {
       expect(screen.queryByText('Nuevo post')).not.toBeInTheDocument();
     });
 
-    // Switch to Archivo API tab to confirm GET /posts items are accessible
-    await user.click(screen.getByRole('tab', { name: /Archivo API/i }));
+    // Switch to Comunidad tab to confirm GET /posts items are accessible
+    await user.click(screen.getByRole('tab', { name: /Comunidad/i }));
     expect(await screen.findByText('Primera publicación')).toBeInTheDocument();
   });
 

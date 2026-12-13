@@ -73,9 +73,9 @@ export default function Layout({ theme, onToggleTheme }) {
 
       <aside className="right-sidebar" aria-label="Panel informativo">
         <section className="widget-card">
-          <h2>Accesos rápidos</h2>
+          <h2>Explora ksocial_net</h2>
           <p className="widget-copy">
-            Explora la comunidad de usuarios o administra publicaciones del feed.
+            Conecta con nuevas personas o súmate a la conversación en el feed.
           </p>
           <div className="hero-actions">
             <NavLink to="/users" className="btn btn-secondary">
