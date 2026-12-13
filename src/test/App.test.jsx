@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -133,6 +133,9 @@ describe('ksocial_net', () => {
     );
 
     expect(await screen.findByText('Primera publicación')).toBeInTheDocument();
+    expect(
+      screen.getByText('La IA generativa ya es parte del flujo diario en desarrollo web')
+    ).toBeInTheDocument();
 
     // Attempt empty submission
     await user.click(screen.getByRole('button', { name: /^Publicar$/i }));
@@ -148,8 +151,8 @@ describe('ksocial_net', () => {
     expect(screen.getByText('Nuevo post')).toBeInTheDocument();
 
     // Edit post
-    const editButtons = screen.getAllByRole('button', { name: /Editar/i });
-    await user.click(editButtons[1]);
+    const firstPostCard = screen.getByText('Primera publicación').closest('article');
+    await user.click(within(firstPostCard).getByRole('button', { name: /Editar/i }));
 
     const titleInput = screen.getByLabelText(/Título/i);
     await user.clear(titleInput);
@@ -160,8 +163,8 @@ describe('ksocial_net', () => {
     expect(screen.getByText('Post actualizado')).toBeInTheDocument();
 
     // Delete post
-    const deleteButtons = screen.getAllByRole('button', { name: /Eliminar/i });
-    await user.click(deleteButtons[0]);
+    const createdPostCard = screen.getByText('Nuevo post').closest('article');
+    await user.click(within(createdPostCard).getByRole('button', { name: /Eliminar/i }));
 
     expect(await screen.findByText('Publicación eliminada correctamente.')).toBeInTheDocument();
     await waitFor(() => {
