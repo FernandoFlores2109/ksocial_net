@@ -73,17 +73,6 @@ export default function Layout({ theme, onToggleTheme }) {
 
       <aside className="right-sidebar" aria-label="Panel informativo">
         <section className="widget-card">
-          <h2>Estado de conexión</h2>
-          <p className="widget-copy">
-            Conectado en tiempo real a la API pública de JSONPlaceholder.
-          </p>
-          <span className="status-pill">
-            <span className="status-dot" aria-hidden="true" />
-            API activa
-          </span>
-        </section>
-
-        <section className="widget-card">
           <h2>Accesos rápidos</h2>
           <p className="widget-copy">
             Explora la comunidad de usuarios o administra publicaciones del feed.

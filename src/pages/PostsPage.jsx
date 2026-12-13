@@ -4,7 +4,7 @@ import EmptyState from '../components/EmptyState';
 import LoadingState from '../components/LoadingState';
 import PostCard from '../components/PostCard';
 import PostForm from '../components/PostForm';
-import { CURRENT_TOPIC_POSTS } from '../data/currentTopicPosts';
+import { CURRENT_NEWS_POSTS } from '../data/newsPosts';
 import {
   createPost,
   deletePost,
@@ -14,7 +14,9 @@ import {
 } from '../services/api';
 
 export default function PostsPage() {
-  const [posts, setPosts] = useState([]);
+  const [newsPosts, setNewsPosts] = useState([]);
+  const [apiPosts, setApiPosts] = useState([]);
+  const [activeTab, setActiveTab] = useState('news');
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -31,8 +33,9 @@ export default function PostsPage() {
       try {
         const [postsData, usersData] = await Promise.all([getPosts(), getUsers()]);
         if (active) {
-          const apiPosts = Array.isArray(postsData) ? postsData : [];
-          setPosts(apiPosts.length > 0 ? [...CURRENT_TOPIC_POSTS, ...apiPosts] : []);
+          const fetchedPosts = Array.isArray(postsData) ? postsData : [];
+          setApiPosts(fetchedPosts);
+          setNewsPosts(fetchedPosts.length > 0 ? CURRENT_NEWS_POSTS : []);
           setUsers(Array.isArray(usersData) ? usersData : []);
         }
       } catch (err) {
@@ -60,12 +63,19 @@ export default function PostsPage() {
     return acc;
   }, {});
 
+  const visiblePosts = activeTab === 'news' ? newsPosts : apiPosts;
+
+  function updatePostsCollection(updater) {
+    setNewsPosts((prev) => updater(prev));
+    setApiPosts((prev) => updater(prev));
+  }
+
   async function handleFormSubmit(formValues) {
     setIsSubmitting(true);
     try {
       if (editingPost) {
         const updated = await updatePost(editingPost.id, formValues);
-        setPosts((prev) =>
+        updatePostsCollection((prev) =>
           prev.map((item) =>
             item.id === editingPost.id ? { ...item, ...updated, ...formValues } : item
           )
@@ -77,12 +87,19 @@ export default function PostsPage() {
         });
       } else {
         const created = await createPost(formValues);
+        const allIds = new Set([...newsPosts, ...apiPosts].map((p) => p.id));
+        const newId = created?.id && !allIds.has(created.id) ? created.id : Date.now();
         const newPost = {
           ...created,
           ...formValues,
-          id: created?.id ? (posts.some((p) => p.id === created.id) ? Date.now() : created.id) : Date.now(),
+          id: newId,
+          category: activeTab === 'news' ? 'Publicación reciente' : undefined,
         };
-        setPosts((prev) => [newPost, ...prev]);
+        if (activeTab === 'news') {
+          setNewsPosts((prev) => [newPost, ...prev]);
+        } else {
+          setApiPosts((prev) => [newPost, ...prev]);
+        }
         setFeedback({
           type: 'success',
           message: 'Publicación creada correctamente.',
@@ -103,7 +120,7 @@ export default function PostsPage() {
   async function handleDelete(postId) {
     try {
       await deletePost(postId);
-      setPosts((prev) => prev.filter((item) => item.id !== postId));
+      updatePostsCollection((prev) => prev.filter((item) => item.id !== postId));
       if (editingPost?.id === postId) {
         setEditingPost(null);
       }
@@ -127,12 +144,13 @@ export default function PostsPage() {
   }
 
   const query = search.trim().toLowerCase();
-  const filteredPosts = posts.filter((post) => {
+  const filteredPosts = visiblePosts.filter((post) => {
     if (!query) return true;
     const authorName = usersById[post.userId]?.name?.toLowerCase() || '';
     return (
       post.title?.toLowerCase().includes(query) ||
       post.body?.toLowerCase().includes(query) ||
+      post.category?.toLowerCase().includes(query) ||
       authorName.includes(query)
     );
   });
@@ -142,9 +160,30 @@ export default function PostsPage() {
       <header className="sticky-header">
         <div>
           <h1>Publicaciones</h1>
-          <p className="sticky-subtitle">{posts.length} publicaciones en el feed</p>
+          <p className="sticky-subtitle">{visiblePosts.length} publicaciones visibles</p>
         </div>
       </header>
+
+      <div className="feed-tabs" role="tablist" aria-label="Fuente de publicaciones">
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeTab === 'news'}
+          className={`feed-tab${activeTab === 'news' ? ' active' : ''}`}
+          onClick={() => setActiveTab('news')}
+        >
+          Noticias ({newsPosts.length})
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeTab === 'api'}
+          className={`feed-tab${activeTab === 'api' ? ' active' : ''}`}
+          onClick={() => setActiveTab('api')}
+        >
+          Archivo API ({apiPosts.length})
+        </button>
+      </div>
 
       <AlertBanner
         type={feedback?.type}
@@ -164,7 +203,7 @@ export default function PostsPage() {
         <input
           type="search"
           className="search-input"
-          placeholder="Buscar publicaciones por título, contenido o autor..."
+          placeholder="Buscar por título, tema, contenido o autor..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           aria-label="Buscar publicaciones"
