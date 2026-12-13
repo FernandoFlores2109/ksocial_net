@@ -4,6 +4,7 @@ import EmptyState from '../components/EmptyState';
 import LoadingState from '../components/LoadingState';
 import PostCard from '../components/PostCard';
 import PostForm from '../components/PostForm';
+import { CURRENT_TOPIC_POSTS } from '../data/currentTopicPosts';
 import {
   createPost,
   deletePost,
@@ -30,7 +31,8 @@ export default function PostsPage() {
       try {
         const [postsData, usersData] = await Promise.all([getPosts(), getUsers()]);
         if (active) {
-          setPosts(Array.isArray(postsData) ? postsData : []);
+          const apiPosts = Array.isArray(postsData) ? postsData : [];
+          setPosts(apiPosts.length > 0 ? [...CURRENT_TOPIC_POSTS, ...apiPosts] : []);
           setUsers(Array.isArray(usersData) ? usersData : []);
         }
       } catch (err) {
