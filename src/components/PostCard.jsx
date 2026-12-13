@@ -17,11 +17,13 @@ export default function PostCard({ post, author, onEdit, onDelete, showActions =
             {authorName}
           </Link>
           <span className="author-handle">{authorHandle}</span>
-          <span className="author-handle">· #{post.id}</span>
+          {post.category && <span className="post-badge">{post.category}</span>}
+          {!post.category && <span className="author-handle">· #{post.id}</span>}
         </div>
 
         <h3 className="post-title">{post.title}</h3>
         <p className="post-body">{post.body}</p>
+        {post.source && <p className="post-source">Fuente: {post.source}</p>}
 
         {showActions && (
           <div className="post-actions">

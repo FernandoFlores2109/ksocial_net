@@ -98,6 +98,7 @@ describe('ksocial_net', () => {
     expect(screen.getByRole('heading', { name: 'Inicio' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Explorar Usuarios/i })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Ver Publicaciones/i })).toBeInTheDocument();
+    expect(screen.queryByText(/Estado de conexión/i)).not.toBeInTheDocument();
 
     expect(document.documentElement.getAttribute('data-theme')).toBe('dark');
     const toggleButtons = screen.getAllByRole('button', { name: /Cambiar a modo claro/i });
@@ -132,10 +133,10 @@ describe('ksocial_net', () => {
       </MemoryRouter>
     );
 
-    expect(await screen.findByText('Primera publicación')).toBeInTheDocument();
-    expect(
-      screen.getByText('La IA generativa ya es parte del flujo diario en desarrollo web')
-    ).toBeInTheDocument();
+    const newsHeadline =
+      'BepiColombo entra en órbita de Mercurio y separa sus dos módulos científicos';
+    expect(await screen.findByText(newsHeadline)).toBeInTheDocument();
+    expect(screen.queryByText('Primera publicación')).not.toBeInTheDocument();
 
     // Attempt empty submission
     await user.click(screen.getByRole('button', { name: /^Publicar$/i }));
@@ -151,8 +152,8 @@ describe('ksocial_net', () => {
     expect(screen.getByText('Nuevo post')).toBeInTheDocument();
 
     // Edit post
-    const firstPostCard = screen.getByText('Primera publicación').closest('article');
-    await user.click(within(firstPostCard).getByRole('button', { name: /Editar/i }));
+    const newsPostCard = screen.getByText(newsHeadline).closest('article');
+    await user.click(within(newsPostCard).getByRole('button', { name: /Editar/i }));
 
     const titleInput = screen.getByLabelText(/Título/i);
     await user.clear(titleInput);
@@ -170,6 +171,10 @@ describe('ksocial_net', () => {
     await waitFor(() => {
       expect(screen.queryByText('Nuevo post')).not.toBeInTheDocument();
     });
+
+    // Switch to Archivo API tab to confirm GET /posts items are accessible
+    await user.click(screen.getByRole('tab', { name: /Archivo API/i }));
+    expect(await screen.findByText('Primera publicación')).toBeInTheDocument();
   });
 
   it('shows filtered posts on UserDetailPage and friendly empty message when user has no posts', async () => {
